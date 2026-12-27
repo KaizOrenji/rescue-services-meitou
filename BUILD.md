@@ -18,3 +18,14 @@ Copy-Item -LiteralPath ./out/bin/RescueServices/release/RescueServices.Meitou.dl
 The `Verification` project is retained as historical integration source from Meitou 0.25, not a current runtime certification. It may expect legacy settings, labels and fixtures. Modern game tests are still required; install neither of two versions together and use a disposable save. This source snapshot is a 0.53 candidate, not an assertion of game compatibility.
 
 No third-party code or Meitou/Kenshi binaries are distributed. No license grant is claimed by this candidate snapshot.
+## Optional managed harness
+
+Use the complete official managed runtime and your own stock Kenshi data. No graphical client, GPU or real save is loaded; the fixture uses synthetic characters and engine open-ground movement.
+
+```powershell
+$env:MEITOU_DATA_DIR = Join-Path (Get-Location) 'out/isolated-data'
+dotnet build Sources/ManagedVerification/Verification.csproj -c Release --artifacts-path ./out -p:GameDir=$refs
+dotnet ./out/bin/Verification/release/Verification.dll $refs verify 'C:\path\to\Kenshi' './out/stage' en_GB
+```
+
+Repeat with `fr_FR`. This does not certify actual navigation on stock map.

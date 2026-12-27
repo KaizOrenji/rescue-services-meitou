@@ -27,7 +27,7 @@ public sealed class RescueMod : IMod
 
 public sealed class RescueSettings
 {
-    [Setting("Dispatch fee (Cats; zero is free)")]
+    [Setting("Dispatch fee (Cats; zero is free)", Min = 0, Max = 500, Step = 25)]
     public int Fee { get; set; } = 25;
     internal int Price => Math.Clamp(Fee, 0, 500);
 }
