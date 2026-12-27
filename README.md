@@ -1,2 +1,7 @@
-# rescue-services-meitou
-Original Kenshi MeitouClient mod: civilian medical assistance and rescue service. Development source.
+# Rescue Services 0.2.0 — candidat Meitou 0.53.0
+
+Demandez une première aide à un PNJ organique non hostile, disponible, à proximité, muni de sa propre trousse. Le personnage doit appartenir au joueur, hors combat, non captif ni porté; les ordres natifs de soin existants empêchent une seconde intervention. Ne remplace pas le secours automatique d'alliés, n'évacue pas et ne répare pas les robots.
+
+Un forfait de déplacement explicite est désormais proposé dans le menu (25 Cats par défaut, réglable de 0 à 500). Le montant affiché est validé avant le départ et le joueur n'est débité qu'en cas d'acceptation de l'ordre natif. Il s'agit d'un appel, pas d'une garantie que le chemin soit praticable ni que le soin soit achevé. Une temporisation de 15 minutes en jeu par patient réduit les demandes répétées dans une même session. Elle n'est pas persistée. Le système refuse un montant négatif ou supérieur au solde. Anglais et français.
+
+Validation : SDK .NET 11.0.100, DLL officielles 0.53.0, compilation et 8 tests purs sans erreur/avertissement. Les tests couvrent les bornes tarifaires, la gratuité, le solde exact, insuffisant et montant négatif. Pas de partie, navmesh, interface réelle, ni ordre de soin en 0.53 validé. Conserver la version candidate séparément; pas de publication comme validée.

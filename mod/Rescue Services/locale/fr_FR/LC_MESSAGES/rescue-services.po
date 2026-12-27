@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Request first aid (free)"
+msgstr "Demander des premiers soins (gratuit)"
+
+msgid "{1} is coming to give first aid."
+msgstr "{1} vient prodiguer les premiers soins."
+
+msgid "No available medic nearby."
+msgstr "Aucun soigneur disponible à proximité."
+
+msgid "Someone is already tending to this patient."
+msgstr "Quelqu’un s’occupe déjà de ce blessé."
+
+msgid "This patient cannot receive first aid right now."
+msgstr "Ce blessé ne peut pas recevoir de premiers soins pour le moment."
+
+msgid "Dispatch fee (Cats; zero is free)"
+msgstr "Frais de déplacement (Cats ; zéro = gratuit)"
+
+msgid "Request first aid (dispatch: {1} Cats)"
+msgstr "Demander des premiers soins (déplacement : {1} Cats)"
+
+msgid "A dispatch is already recent. Try again shortly."
+msgstr "Un déplacement vient d'être demandé. Réessayez bientôt."
+
+msgid "Dispatch fee changed or insufficient Cats."
+msgstr "Tarif modifié ou Cats insuffisants."
