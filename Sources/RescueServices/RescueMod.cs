@@ -70,7 +70,7 @@ internal sealed class RescueDispatch(ModContext text, FirstAidSystem? firstAid, 
     private void Dispatch(World world, CharacterId patientId, int quotedPrice)
     {
         var table = world.Characters;
-        if (firstAid is null || !table.TryResolveNext(patientId, out int patientSlot) ||
+        if (firstAid is null || !table.TryResolveNext(patientId, out int patientSlot) || table.Next[patientSlot].Dormant ||
             table.Cold(patientSlot) is not { IsPlayer: true, Race: { } race, Medical: { Dead: false } body } patient ||
             patient.Faction != world.Player.Faction || patient.InCombat || patient.IsImprisoned || !patient.CarriedBy.IsNone ||
             body.FirstAidNeed(race, false, MathF.Max(1, MedicalState.BloodCapacity(race, patient.Stats?.Strength ?? 50,
@@ -97,7 +97,8 @@ internal sealed class RescueDispatch(ModContext text, FirstAidSystem? firstAid, 
         Vector3 position = table.Next[patientSlot].Position;
         for (int slot = 0; slot < table.HighWater; slot++)
         {
-            if (!table.Next[slot].Alive || table.Cold(slot) is not { } candidate) continue;
+            // An unloaded/dormant actor cannot currently carry out a dispatch or block a live responder.
+            if (!table.Next[slot].Alive || table.Next[slot].Dormant || table.Cold(slot) is not { } candidate) continue;
             var task = (CharacterTask)table.Next[slot].Task;
             if (task == CharacterTask.Treat && candidate.TreatTarget == patientId && !candidate.TreatSplint)
             {

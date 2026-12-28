@@ -154,7 +154,83 @@ internal static class Integration
         Check(nativePart.Bandage > 1 && nativeBody.Unconscious && nativeWorld.Player.Money == nativeMoney-25,
             "An equipped stock NPC gives first aid for the quoted dispatch fee to the unconscious Wanderer");
 
-        Console.WriteLine($"PASS {_checks} — {language} — {typeof(ModHost).Assembly.GetName().Version}");
+        // Additional serial synthetic worlds exercise dispatch validation without ticking dormant actors awake.
+        int extraChecks=0,extraFailures=0;
+        void Observe(bool passed,string message){extraChecks++;if(!passed)extraFailures++;Console.WriteLine("EXTRA "+(passed?"PASS ":"FAIL ")+message);}
+        (CharacterId Id,CharacterCold Cold) ExtraMedic(World w,CharacterId target,CharacterCold targetCold,float offset,int id,bool dormant=false,bool alreadyTreating=false){
+            var stats=new CharacterStats();var inventory=new Inventory();var kit=data.Items.Create(kitId)!;if(!inventory.Add(kit))throw new InvalidOperationException("Medic fixture kit");
+            var cold=new CharacterCold{Name="Synthetic responder "+id,Faction=friendly,SquadId=id,Race=targetCold.Race,Stats=stats,Medical=MedicalState.Create(targetCold.Race!,stats.Strength),Inventory=inventory,TreatTarget=alreadyTreating?target:CharacterId.None};
+            var pos=w.Characters.Next[target.Slot].Position+new Vector3(offset,0,0);
+            var character=w.Characters.Spawn(new CharacterHot{Position=pos,MaxSpeed=40,WalkSpeed=15,Task=(byte)(alreadyTreating?CharacterTask.Treat:CharacterTask.Idle),Dormant=dormant},cold,w.Tick);
+            w.Squads.Add(new Squad{Id=id,TemplateId="rescue-fixture",Faction=friendly,Leader=character,Members={character}});
+            return (character,cold);
+        }
+        void Hurt(CharacterCold c){c.Medical!.Parts.First(p=>p.IsVital).Flesh-=25;}
+        void Direct(World w,CharacterId target,int price){
+            var dispatch=w.Systems.Single(x=>x.GetType().Name=="RescueDispatch");
+            var type=dispatch.GetType().Assembly.GetType("RescueServices.RequestFirstAid")!;
+            var cmd=(SimCommand)Activator.CreateInstance(type,[target,price])!;
+            dispatch.Inputs(w,[cmd]);
+        }
+        using(var slept=Open()){
+            var (q,qc)=Player(slept);Hurt(qc);data.Relations.Set(friendly,qc.Faction,0);
+            var (d,dc)=ExtraMedic(slept,q,qc,30,90101,dormant:true);
+            long coins=slept.Player.Money;Direct(slept,q,25);
+            Console.WriteLine($"DORMANT charge={coins-slept.Player.Money}, task={slept.Characters.Next[d.Slot].Task}, queue={dc.OrderQueue.Count}, target={dc.TreatTarget}");
+            Observe(slept.Player.Money==coins&&dc.TreatTarget!=q&&dc.OrderQueue.Count==0,"A dormant responder is unavailable; no payment and no queued treatment");
+            slept.Characters.Next[d.Slot].Dormant=false;
+            Direct(slept,q,25);
+            Observe(slept.Player.Money==coins-25&&dc.TreatTarget==q&&dc.OrderQueue.Count==1,"A newly active responder is eligible again and costs only one accepted dispatch");
+        }
+        using(var staleWorld=Open()){
+            var (q,qc)=Player(staleWorld);Hurt(qc);data.Relations.Set(friendly,qc.Faction,0);
+            var (d,dc)=ExtraMedic(staleWorld,q,qc,210,90102,dormant:true,alreadyTreating:true);
+            var (l,lc)=ExtraMedic(staleWorld,q,qc,30,90103);
+            long coins=staleWorld.Player.Money;Direct(staleWorld,q,25);
+            Console.WriteLine($"DORMANT-OLD charge={coins-staleWorld.Player.Money}, localTarget={lc.TreatTarget}, remoteTarget={dc.TreatTarget}");
+            Observe(staleWorld.Player.Money==coins-25&&lc.TreatTarget==q&&dc.TreatTarget==q,"Dormant stale distant treatment does not block a nearby available medic");
+        }
+        using(var live=Open()){
+            var (q,qc)=Player(live);Hurt(qc);data.Relations.Set(friendly,qc.Faction,0);
+            var (_,dc)=ExtraMedic(live,q,qc,210,90104,alreadyTreating:true);
+            var (_,lc)=ExtraMedic(live,q,qc,30,90105);
+            long coins=live.Player.Money;Direct(live,q,25);
+            Observe(live.Player.Money==coins&&lc.TreatTarget!=q&&lc.OrderQueue.Count==0&&dc.TreatTarget==q,"An active existing treatment remains duplicate-protected");
+        }
+        using(var quote=Open()){
+            var (q,qc)=Player(quote);Hurt(qc);data.Relations.Set(friendly,qc.Faction,0);
+            var (_,lc)=ExtraMedic(quote,q,qc,30,90106);
+            long coins=quote.Player.Money;Direct(quote,q,-1);Direct(quote,q,50);
+            Observe(quote.Player.Money==coins&&lc.TreatTarget!=q&&lc.OrderQueue.Count==0,"Negative or stale quote cannot charge or queue a rescue");
+            qc.InSomething=Meitou.Simulation.Locks.HeldState.Imprisoned;Direct(quote,q,25);
+            Observe(quote.Player.Money==coins&&lc.TreatTarget!=q&&lc.OrderQueue.Count==0,"An imprisoned patient cannot dispatch or be charged");
+            qc.InSomething=Meitou.Simulation.Locks.HeldState.None;
+            Direct(quote,q,25);Direct(quote,q,25);
+            Observe(quote.Player.Money==coins-25&&lc.TreatTarget==q&&lc.OrderQueue.Count==1,"Two valid commands in a single serial step incur only one accepted dispatch");
+        }
+        using(var absent=Open()){
+            var (q,qc)=Player(absent);Hurt(qc);data.Relations.Set(friendly,qc.Faction,0);
+            var (_,lc)=ExtraMedic(absent,q,qc,30,90107);
+            absent.Characters.Next[q.Slot].Dormant=true;
+            long coins=absent.Player.Money;Direct(absent,q,25);
+            Console.WriteLine($"DORMANT-PATIENT charge={coins-absent.Player.Money}, queue={lc.OrderQueue.Count}, target={lc.TreatTarget}");
+            Observe(absent.Player.Money==coins&&lc.TreatTarget!=q&&lc.OrderQueue.Count==0,"A dormant patient cannot dispatch or be charged");
+            absent.Characters.Next[q.Slot].Dormant=false;Direct(absent,q,25);
+            Observe(absent.Player.Money==coins-25&&lc.TreatTarget==q&&lc.OrderQueue.Count==1,"A reactivated patient can request a normal single paid dispatch");
+        }
+        using(var cooldown=Open()){
+            var (q,qc)=Player(cooldown);Hurt(qc);data.Relations.Set(friendly,qc.Faction,0);
+            var (m,mc)=ExtraMedic(cooldown,q,qc,30,90108);
+            long coins=cooldown.Player.Money;cooldown.GameHours=10;Direct(cooldown,q,25);
+            Meitou.Simulation.Player.PlayerOrders.Stop(cooldown,m.Slot,mc);
+            bool stopped=mc.OrderQueue.Count==0&&mc.TreatTarget!=q;
+            cooldown.GameHours=10.1;Direct(cooldown,q,25);
+            bool early=cooldown.Player.Money==coins-25&&mc.OrderQueue.Count==0;
+            cooldown.GameHours=10.25;Direct(cooldown,q,25);
+            Observe(stopped&&early&&cooldown.Player.Money==coins-50&&mc.TreatTarget==q,"Session cooldown still blocks a stopped treatment until exactly 15 minutes; new accepted dispatch costs once");
+        }
+        Console.WriteLine($"EXTRA SUMMARY {extraChecks-extraFailures}/{extraChecks}");
+        Console.WriteLine($"PASS {_checks} — {language} — {typeof(ModHost).Assembly.GetName().Version}; {extraChecks-extraFailures}/{extraChecks} extra");if(extraFailures!=0)throw new InvalidOperationException($"{extraFailures} dispatch regression failures");
 
         World Open()
         {
@@ -220,6 +296,7 @@ internal static class Integration
         _checks++;
     }
 }
+
 
 
 
