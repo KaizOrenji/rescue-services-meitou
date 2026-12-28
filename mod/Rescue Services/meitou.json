@@ -1,11 +1,10 @@
 {
   "id": "kenshiprojects.rescue-services",
-  "apiVersion": 3,
-  "version": "0.2.0",
-  "gameVersion": "=0.53.0",
+  "apiVersion": 2,
+  "version": "0.2.1",
+  "gameVersion": "=0.27.0",
   "assemblies": [
     "RescueServices.Meitou.dll"
   ],
   "entry": "RescueServices.RescueMod"
 }
-

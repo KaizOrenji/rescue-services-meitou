@@ -1,4 +1,4 @@
-# Rescue Services 0.2.0 — candidat Meitou 0.53.0
+# Rescue Services 0.2.1 — candidat Meitou 0.27.0
 
 Demandez une première aide à un PNJ organique non hostile, disponible, à proximité, muni de sa propre trousse. Le personnage doit appartenir au joueur, hors combat, non captif ni porté; les ordres natifs de soin existants empêchent une seconde intervention. Ne remplace pas le secours automatique d'alliés, n'évacue pas et ne répare pas les robots.
 
@@ -6,3 +6,5 @@ Un forfait de déplacement explicite est désormais proposé dans le menu (25 Ca
 
 Validation : SDK .NET 11.0.100, DLL officielles 0.53.0, compilation et 8 tests purs sans erreur/avertissement. Les tests couvrent les bornes tarifaires, la gratuité, le solde exact, insuffisant et montant négatif. Pas de partie, navmesh, interface réelle, ni ordre de soin en 0.53 validé. Conserver la version candidate séparément; pas de publication comme validée.
 Validation complémentaire : 20 contrôles moteur managé officiel 0.53.0 en anglais et 20 en français, avec données vanilla en lecture seule et personnages synthétiques. Le chargeur natif accepte le candidat ; affichage localisé du tarif, refus d'appel sans fonds, rejet des demandes répétées, choix du PNJ éligible, paiement unique de 25 Cats, déplacement natif puis bandage (terrain synthétique dégagé), annulation de demandes obsolètes et soin d'un personnage inconscient par un Hundred Guardian équipé sont vérifiés. Aucun client graphique, terrain réel ou sauvegarde de joueur chargé. Le chemin réel avec obstacles et la configuration en interface restent à vérifier.
+## Meitou 0.27 compatibility candidate 0.2.1
+Version distincte : cible exacte 0.27.0/API 2. Compilation et tests synthétiques sur les DLL exactes installées : 20/20 EN et 20/20 FR (native NPC first aid; `PlayerState.Owns` absent en 0.27: garde cible joueur/faction équivalente, paiement/équipement/soin/anti-doublon). Aucun jeu graphique, GPU ni sauvegarde utilisateur. La version 0.53 historique reste distincte.

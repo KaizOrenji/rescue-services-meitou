@@ -72,7 +72,7 @@ internal sealed class RescueDispatch(ModContext text, FirstAidSystem? firstAid, 
         var table = world.Characters;
         if (firstAid is null || !table.TryResolveNext(patientId, out int patientSlot) ||
             table.Cold(patientSlot) is not { IsPlayer: true, Race: { } race, Medical: { Dead: false } body } patient ||
-            !world.Player.Owns(patient) || patient.InCombat || patient.IsImprisoned || !patient.CarriedBy.IsNone ||
+            patient.Faction != world.Player.Faction || patient.InCombat || patient.IsImprisoned || !patient.CarriedBy.IsNone ||
             body.FirstAidNeed(race, false, MathF.Max(1, MedicalState.BloodCapacity(race, patient.Stats?.Strength ?? 50,
                 body.HasStatsObject, body.ScaleK, body.ScaleZ)), firstAid.Constants.ExtraBloodLossFromBodyparts) <= MedicalState.AidNeedFloor)
         {
